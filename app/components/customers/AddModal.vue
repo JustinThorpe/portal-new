@@ -17,6 +17,10 @@ const state = reactive<Partial<Schema>>({
 
 const toast = useToast()
 async function onSubmit(event: FormSubmitEvent<Schema>) {
+  await useFetch("/api/customers", {
+    method: "POST",
+    body: event.data,
+  });
   toast.add({ title: 'Success', description: `New customer ${event.data.name} added`, color: 'success' })
   open.value = false
 }
