@@ -4,12 +4,12 @@ export type UserStatus = 'subscribed' | 'unsubscribed' | 'bounced'
 export type SaleStatus = 'paid' | 'failed' | 'refunded'
 
 export interface User {
-  id: number
+  id?: number
   name: string
   email: string
   avatar?: AvatarProps
   status: UserStatus
-  location: string
+  location?: string
 }
 
 export interface Mail {
