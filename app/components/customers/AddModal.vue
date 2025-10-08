@@ -2,6 +2,8 @@
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
 
+const emit = defineEmits(['customer-added'])
+
 const schema = z.object({
   name: z.string().min(2, 'Too short'),
   email: z.string().email('Invalid email')
@@ -23,6 +25,8 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
   });
   toast.add({ title: 'Success', description: `New customer ${event.data.name} added`, color: 'success' })
   open.value = false
+  console.log('Customer added')
+  emit('customer-added')
 }
 </script>
 

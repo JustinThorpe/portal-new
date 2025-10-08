@@ -23,9 +23,30 @@ const columnFilters = ref([
 const columnVisibility = ref();
 const rowSelection = ref({ 1: true });
 
-const { data, status } = await useFetch<User[]>("/api/customers", {
-  lazy: true,
+const customersData = ref<User[]>([]);
+const status = ref<'pending' | 'success' | 'error'>('pending');
+
+async function fetchCustomers() {
+  status.value = 'pending';
+  const { data, error } = await useFetch<User[]>("/api/customers", {
+    key: `customers-${Date.now()}`,
+    cache: 'no-cache',
+    // dedupe: false,
+  });
+  if (error.value) {
+    status.value = 'error';
+    customersData.value = [];
+  } else {
+    status.value = 'success';
+    customersData.value = data.value || [];
+  }
+}
+
+onMounted(async () => {
+  await fetchCustomers();
 });
+
+defineExpose({ fetchCustomers });
 
 // import { useCustomers } from "~/composables/useCustomers";
 // const { data, fetchCustomers } = useCustomers();
@@ -220,7 +241,7 @@ const pagination = ref({
         </template>
 
         <template #right>
-          <CustomersAddModal />
+          <CustomersAddModal @customer-added="fetchCustomers" />
         </template>
       </UDashboardNavbar>
     </template>
@@ -312,7 +333,7 @@ const pagination = ref({
           getPaginationRowModel: getPaginationRowModel(),
         }"
         class="shrink-0"
-        :data="data"
+        :data="customersData"
         :columns="columns"
         :loading="status === 'pending'"
         :ui="{
