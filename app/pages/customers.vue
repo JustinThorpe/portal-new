@@ -5,7 +5,7 @@ import { getPaginationRowModel } from "@tanstack/table-core";
 import type { Row } from "@tanstack/table-core";
 import type { User } from "~/types";
 
-const UAvatar = resolveComponent("UAvatar");
+// const UAvatar = resolveComponent("UAvatar");
 const UButton = resolveComponent("UButton");
 const UBadge = resolveComponent("UBadge");
 const UDropdownMenu = resolveComponent("UDropdownMenu");
@@ -23,12 +23,15 @@ const columnFilters = ref([
 const columnVisibility = ref();
 const rowSelection = ref({ 1: true });
 
-// const { data, status } = await useFetch<User[]>("/api/customers", {
-//   lazy: true,
-// });
+const { data, status } = await useFetch<User[]>("/api/customers", {
+  lazy: true,
+});
 
-import { useCustomers } from "~/composables/useCustomers";
-const { data, status } = useCustomers();
+// import { useCustomers } from "~/composables/useCustomers";
+// const { data, fetchCustomers } = useCustomers();
+// await fetchCustomers();
+
+// console.log("Customers data:", data.value);
 
 function getRowItems(row: Row<User>) {
   return [
