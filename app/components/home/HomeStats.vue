@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Period, Range, Stat } from '~/types'
+import type { Period, Range, Stat, User } from '~/types'
 
 const props = defineProps<{
   period: Period
@@ -13,6 +13,12 @@ function formatCurrency(value: number): string {
     maximumFractionDigits: 0
   })
 }
+
+const { data: customersData, pending: status, error } = await useAsyncData<User[]>(
+  'customers',
+  () => $fetch('/api/customers'),
+  { server: true }
+)
 
 const baseStats = [{
   title: 'Customers',
@@ -50,10 +56,14 @@ const { data: stats } = await useAsyncData<Stat[]>('stats', async () => {
     const value = randomInt(stat.minValue, stat.maxValue)
     const variation = randomInt(stat.minVariation, stat.maxVariation)
 
+    let newValue = stat.formatter ? stat.formatter(value) : value;
+    if (customersData.value && stat.title === 'Customers') {
+      newValue = customersData.value.length;
+    }
     return {
       title: stat.title,
       icon: stat.icon,
-      value: stat.formatter ? stat.formatter(value) : value,
+      value: newValue,
       variation
     }
   })

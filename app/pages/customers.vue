@@ -23,36 +23,22 @@ const columnFilters = ref([
 const columnVisibility = ref();
 const rowSelection = ref({ 1: true });
 
-const customersData = ref<User[]>([]);
-const status = ref<'pending' | 'success' | 'error'>('pending');
+const { data: customersData, pending: status, error } = await useAsyncData<User[]>(
+  'customers',
+  () => $fetch('/api/customers'),
+  { server: true }
+)
 
 async function fetchCustomers() {
-  status.value = 'pending';
-  const { data, error } = await useFetch<User[]>("/api/customers", {
-    key: `customers-${Date.now()}`,
-    cache: 'no-cache',
-    // dedupe: false,
-  });
-  if (error.value) {
-    status.value = 'error';
-    customersData.value = [];
-  } else {
-    status.value = 'success';
-    customersData.value = data.value || [];
+  status.value = true
+  try {
+    customersData.value = await $fetch<User[]>('/api/customers')
+    status.value = false
+  } catch (e) {
+    status.value = false
+    // handle error
   }
 }
-
-onMounted(async () => {
-  await fetchCustomers();
-});
-
-defineExpose({ fetchCustomers });
-
-// import { useCustomers } from "~/composables/useCustomers";
-// const { data, fetchCustomers } = useCustomers();
-// await fetchCustomers();
-
-// console.log("Customers data:", data.value);
 
 function getRowItems(row: Row<User>) {
   return [
